@@ -2,6 +2,8 @@
 
 `desktop_screen_capture` 是桌面截图能力的父包，提供截图接口、数据模型、多显示器坐标转换、窗口目标校验、图片裁剪和编码入口。平台原生能力由 `desktop_screen_capture_macos` 和 `desktop_screen_capture_windows` 子包提供。
 
+交互框选已迁到截图 Agent。使用 `desktop_capture_agent_client` 的 `DesktopScreenshotSession.start`，通过 `ScreenshotOptions(selectionOnly: true)` 获取选区。原插件的 `capture.selectRegion` 兼容入口返回 `unsupported`。已有坐标的区域采集、显示器与窗口枚举、图片裁剪和编码、屏幕录制权限查询及请求仍可使用。
+
 ## 安装
 
 在宿主应用中依赖父包，并按目标平台依赖对应子包：

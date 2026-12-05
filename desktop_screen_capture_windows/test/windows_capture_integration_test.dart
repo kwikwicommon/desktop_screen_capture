@@ -101,7 +101,7 @@ void main() {
     expect(windows.single.title, 'Browser');
   });
 
-  test('selectRegion envelope is parsed', () async {
+  test('legacy selectRegion success envelope is still parsed', () async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
           expect(call.method, DesktopNativeMethod.selectRegion);
@@ -129,8 +129,9 @@ void main() {
           };
         });
 
-    final selection = await DesktopScreenCaptureWindowsPlatform()
-        .selectRegion();
+    final DesktopScreenCapturePlatform legacy =
+        DesktopScreenCaptureWindowsPlatform();
+    final selection = await legacy.selectRegion();
 
     expect(selection.displayId, 2);
     expect(selection.rect, const Rect.fromLTWH(20, 30, 400, 240));
@@ -141,25 +142,29 @@ void main() {
     expect(selection.coordinateSpace, 'displayPhysical');
   });
 
-  test('selectRegion cancelled failure is mapped', () {
+  test('retired selectRegion reports the Agent requirement', () {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
           expect(call.method, DesktopNativeMethod.selectRegion);
           return {
-            'status': 'cancelled',
+            'status': 'unsupported',
             'failure': {
-              'message': 'Region selection was cancelled.',
-              'recoverySuggestion': 'Start a new capture when ready.',
+              'message':
+                  'Interactive region selection requires the screenshot Agent.',
+              'recoverySuggestion':
+                  'Start a selection-only session with the screenshot Agent.',
               'recoverability': 'notRecoverable',
             },
           };
         });
 
+    final DesktopScreenCapturePlatform legacy =
+        DesktopScreenCaptureWindowsPlatform();
     expect(
-      DesktopScreenCaptureWindowsPlatform().selectRegion(),
+      legacy.selectRegion(),
       throwsA(
         isA<DesktopScreenCapturePlatformException>()
-            .having((error) => error.status, 'status', 'cancelled')
+            .having((error) => error.status, 'status', 'unsupported')
             .having(
               (error) => error.failure?.recoverability,
               'recoverability',
@@ -180,7 +185,7 @@ void main() {
                 {'type': 'screenRecording', 'state': 'granted'},
               ],
               'features': [
-                {'feature': 'nativeRegionSelection', 'status': 'available'},
+                {'feature': 'nativeRegionSelection', 'status': 'unsupported'},
               ],
             },
           };
@@ -191,7 +196,7 @@ void main() {
 
     expect(
       snapshot.features[DesktopFeatureKey.nativeRegionSelection]?.status,
-      DesktopFeatureAvailabilityStatus.available,
+      DesktopFeatureAvailabilityStatus.unsupported,
     );
   });
 

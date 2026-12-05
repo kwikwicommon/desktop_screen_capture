@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:desktop_screen_capture_platform_interface/desktop_screen_capture_platform_interface.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import 'app_error.dart';
 import 'capture_target.dart';

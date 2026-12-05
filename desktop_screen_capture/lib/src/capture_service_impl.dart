@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:desktop_screen_capture_platform_interface/desktop_screen_capture_platform_interface.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -235,7 +235,7 @@ class CaptureServiceImpl implements CaptureService {
       );
 
       if (capturedData?.imagePath != null) {
-        return _readCaptureFile(
+        return await _readCaptureFile(
           capturedData!.imagePath!,
           fallbackSize: Size(
             capturedData.imageWidth?.toDouble() ?? 0,
@@ -332,7 +332,7 @@ class CaptureServiceImpl implements CaptureService {
       );
 
       if (capturedData?.imagePath != null) {
-        return _readCaptureFile(
+        return await _readCaptureFile(
           capturedData!.imagePath!,
           fallbackSize: Size(
             capturedData.imageWidth?.toDouble() ?? 0,

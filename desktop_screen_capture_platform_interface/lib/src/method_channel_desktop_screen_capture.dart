@@ -32,6 +32,7 @@ class MethodChannelDesktopScreenCapture extends DesktopScreenCapturePlatform {
   }
 
   @override
+  @Deprecated('Use DesktopScreenshotSession.start with selectionOnly instead.')
   Future<NativeRegionSelection> selectRegion() {
     return _invokePayload(
       DesktopNativeMethod.selectRegion,

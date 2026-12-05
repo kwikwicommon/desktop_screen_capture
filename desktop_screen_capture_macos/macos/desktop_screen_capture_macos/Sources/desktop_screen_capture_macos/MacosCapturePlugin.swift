@@ -5,7 +5,6 @@ import FlutterMacOS
 public class MacosCapturePlugin: NSObject, FlutterPlugin {
   private let enumerator = MacosDisplayEnumerator()
   private lazy var engine = MacosCaptureEngine(enumerator: enumerator)
-  private var regionSelectionSession: MacosRegionSelectionSession?
   private var screenRecordingRequiresRestart = false
 
   public static func register(with registrar: FlutterPluginRegistrar) {
@@ -39,7 +38,12 @@ public class MacosCapturePlugin: NSObject, FlutterPlugin {
         result(payload)
       }
     case "capture.selectRegion":
-      selectRegion(result: result)
+      result(MacosCaptureEnvelope.failure(
+        status: .unsupported,
+        message: "Interactive region selection requires the screenshot Agent.",
+        recoverySuggestion: "Start a selection-only session with the screenshot Agent.",
+        recoverability: "notRecoverable"
+      ))
     case "capture.encodeImage":
       result(engine.encodeImage(arguments: call.arguments))
     case "capability.queryPermissions":
@@ -49,45 +53,6 @@ public class MacosCapturePlugin: NSObject, FlutterPlugin {
     default:
       result(FlutterMethodNotImplemented)
     }
-  }
-
-  private func selectRegion(result: @escaping FlutterResult) {
-    if regionSelectionSession != nil {
-      result(MacosCaptureEnvelope.nativeFailure(
-        message: "A region selection session is already active.",
-        recoverySuggestion: "Finish or cancel the active selection first."
-      ))
-      return
-    }
-
-    let session = MacosRegionSelectionSession(
-      enumerator: enumerator,
-      onComplete: { [weak self] payload in
-        guard let self else { return }
-        self.regionSelectionSession = nil
-        result(MacosCaptureEnvelope.success(payload: payload))
-      },
-      onCancel: { [weak self] in
-        guard let self else { return }
-        self.regionSelectionSession = nil
-        result(MacosCaptureEnvelope.failure(
-          status: .cancelled,
-          message: "Region selection was cancelled.",
-          recoverySuggestion: "Start a new capture when ready.",
-          domain: "user",
-          recoverability: "notRecoverable"
-        ))
-      }
-    )
-
-    if !session.start() {
-      result(MacosCaptureEnvelope.nativeFailure(
-        message: "No display is available for region selection.",
-        recoverySuggestion: "Connect a display and try again."
-      ))
-      return
-    }
-    regionSelectionSession = session
   }
 
   private func capabilitySnapshot() -> [String: Any] {
@@ -135,7 +100,11 @@ public class MacosCapturePlugin: NSObject, FlutterPlugin {
           : "Region capture requires macOS 14 or later."
       ),
       featurePayload(name: "imageEncoding", supported: true, message: ""),
-      featurePayload(name: "nativeRegionSelection", supported: true, message: ""),
+      featurePayload(
+        name: "nativeRegionSelection",
+        supported: false,
+        message: "Interactive region selection requires the screenshot Agent."
+      ),
     ]
   }
 
