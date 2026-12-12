@@ -64,6 +64,8 @@ class PlatformDesktopCaptureNativeService implements DesktopCaptureNativeService
   @override
   Future<AppResult<CaptureRegionSelection>> selectRegion() {
     return _guard(() async {
+      // Keep the legacy platform adapter available to existing callers.
+      // ignore: deprecated_member_use
       final selection = await _platform.selectRegion();
       return _regionSelectionFromNative(selection);
     });

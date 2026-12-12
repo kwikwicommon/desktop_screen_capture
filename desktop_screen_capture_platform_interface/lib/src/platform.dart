@@ -26,6 +26,7 @@ abstract class DesktopScreenCapturePlatform extends PlatformInterface {
     throw UnimplementedError('listWindows() has not been implemented.');
   }
 
+  @Deprecated('Use DesktopScreenshotSession.start with selectionOnly instead.')
   Future<NativeRegionSelection> selectRegion() {
     throw UnimplementedError('selectRegion() has not been implemented.');
   }

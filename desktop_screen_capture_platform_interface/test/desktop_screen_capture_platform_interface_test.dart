@@ -190,134 +190,82 @@ void main() {
     );
   });
 
-  test(
-    'method channel rejects invalid region selection coordinate space',
-    () async {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-            MethodChannelDesktopScreenCapture.defaultChannel,
-            (call) async {
-              return {
-                'status': 'success',
-                'payload': {
-                  'rect': {'left': 0, 'top': 0, 'width': 100, 'height': 50},
-                  'sourceSize': {'width': 200, 'height': 100},
-                  'scaleFactor': 1,
-                  'coordinateSpace': 'windowLogical',
-                },
-              };
-            },
-          );
+  test('region selection rejects unknown coordinate space', () {
+    expect(
+      () => NativeRegionSelection.fromMap({
+        'rect': {'left': 0, 'top': 0, 'width': 100, 'height': 50},
+        'sourceSize': {'width': 200, 'height': 100},
+        'scaleFactor': 1,
+        'coordinateSpace': 'windowLogical',
+      }),
+      throwsFormatException,
+    );
+  });
 
-      expect(
-        MethodChannelDesktopScreenCapture().selectRegion(),
-        throwsA(
-          isA<DesktopScreenCapturePlatformException>().having(
-            (error) => error.status,
-            'status',
-            'serialization',
-          ),
-        ),
-      );
-    },
-  );
+  test('region selection parses Windows display-physical fixture', () {
+    final selection = NativeRegionSelection.fromMap({
+      'rect': {'left': 16, 'top': 24, 'width': 640, 'height': 360},
+      'sourceSize': {'width': 1920, 'height': 1080},
+      'displayId': 2,
+      'displayBoundsLogical': {
+        'left': -1280,
+        'top': 0,
+        'width': 1280,
+        'height': 720,
+      },
+      'virtualScreenBoundsLogical': {
+        'left': -1280,
+        'top': 0,
+        'width': 3200,
+        'height': 1080,
+      },
+      'scaleFactor': 1.5,
+      'coordinateSpace': 'displayPhysical',
+    });
 
-  test(
-    'method channel parses Windows display-physical selection fixture',
-    () async {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-            MethodChannelDesktopScreenCapture.defaultChannel,
-            (call) async {
-              expect(call.method, DesktopNativeMethod.selectRegion);
-              return {
-                'status': 'success',
-                'payload': {
-                  'rect': {'left': 16, 'top': 24, 'width': 640, 'height': 360},
-                  'sourceSize': {'width': 1920, 'height': 1080},
-                  'displayId': 2,
-                  'displayBoundsLogical': {
-                    'left': -1280,
-                    'top': 0,
-                    'width': 1280,
-                    'height': 720,
-                  },
-                  'virtualScreenBoundsLogical': {
-                    'left': -1280,
-                    'top': 0,
-                    'width': 3200,
-                    'height': 1080,
-                  },
-                  'scaleFactor': 1.5,
-                  'coordinateSpace': 'displayPhysical',
-                },
-              };
-            },
-          );
+    expect(selection.rect, const Rect.fromLTWH(16, 24, 640, 360));
+    expect(selection.sourceSize, const Size(1920, 1080));
+    expect(selection.displayId, 2);
+    expect(
+      selection.displayBoundsLogical,
+      const Rect.fromLTWH(-1280, 0, 1280, 720),
+    );
+    expect(
+      selection.virtualScreenBoundsLogical,
+      const Rect.fromLTWH(-1280, 0, 3200, 1080),
+    );
+    expect(selection.scaleFactor, 1.5);
+    expect(selection.coordinateSpace, 'displayPhysical');
+  });
 
-      final selection = await MethodChannelDesktopScreenCapture()
-          .selectRegion();
+  test('region selection parses macOS display-logical fixture', () {
+    final selection = NativeRegionSelection.fromMap({
+      'rect': {'left': 12, 'top': 18, 'width': 320, 'height': 180},
+      'sourceSize': {'width': 1512, 'height': 982},
+      'displayId': 11,
+      'displayBoundsLogical': {
+        'left': 0,
+        'top': 0,
+        'width': 1512,
+        'height': 982,
+      },
+      'virtualScreenBoundsLogical': {
+        'left': -1280,
+        'top': 0,
+        'width': 2792,
+        'height': 982,
+      },
+      'scaleFactor': 2,
+      'coordinateSpace': 'displayLogical',
+    });
 
-      expect(selection.rect, const Rect.fromLTWH(16, 24, 640, 360));
-      expect(selection.sourceSize, const Size(1920, 1080));
-      expect(selection.displayId, 2);
-      expect(
-        selection.displayBoundsLogical,
-        const Rect.fromLTWH(-1280, 0, 1280, 720),
-      );
-      expect(
-        selection.virtualScreenBoundsLogical,
-        const Rect.fromLTWH(-1280, 0, 3200, 1080),
-      );
-      expect(selection.scaleFactor, 1.5);
-      expect(selection.coordinateSpace, 'displayPhysical');
-    },
-  );
-
-  test(
-    'method channel parses macOS display-logical selection fixture',
-    () async {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-            MethodChannelDesktopScreenCapture.defaultChannel,
-            (call) async {
-              expect(call.method, DesktopNativeMethod.selectRegion);
-              return {
-                'status': 'success',
-                'payload': {
-                  'rect': {'left': 12, 'top': 18, 'width': 320, 'height': 180},
-                  'sourceSize': {'width': 1512, 'height': 982},
-                  'displayId': 11,
-                  'displayBoundsLogical': {
-                    'left': 0,
-                    'top': 0,
-                    'width': 1512,
-                    'height': 982,
-                  },
-                  'virtualScreenBoundsLogical': {
-                    'left': -1280,
-                    'top': 0,
-                    'width': 2792,
-                    'height': 982,
-                  },
-                  'scaleFactor': 2,
-                  'coordinateSpace': 'displayLogical',
-                },
-              };
-            },
-          );
-
-      final selection = await MethodChannelDesktopScreenCapture()
-          .selectRegion();
-
-      expect(selection.rect, const Rect.fromLTWH(12, 18, 320, 180));
-      expect(selection.sourceSize, const Size(1512, 982));
-      expect(selection.displayId, 11);
-      expect(selection.scaleFactor, 2);
-      expect(selection.coordinateSpace, 'displayLogical');
-      expect(selection.virtualScreenBoundsLogical?.left, -1280);
-    },
-  );
+    expect(selection.rect, const Rect.fromLTWH(12, 18, 320, 180));
+    expect(selection.sourceSize, const Size(1512, 982));
+    expect(selection.displayId, 11);
+    expect(selection.scaleFactor, 2);
+    expect(selection.coordinateSpace, 'displayLogical');
+    expect(selection.virtualScreenBoundsLogical?.left, -1280);
+  });
 
   test('method channel rejects unknown capability feature key', () async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger

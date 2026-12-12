@@ -131,6 +131,7 @@ void main() {
 
     final DesktopScreenCapturePlatform legacy =
         DesktopScreenCaptureWindowsPlatform();
+    // ignore: deprecated_member_use
     final selection = await legacy.selectRegion();
 
     expect(selection.displayId, 2);
@@ -161,6 +162,7 @@ void main() {
     final DesktopScreenCapturePlatform legacy =
         DesktopScreenCaptureWindowsPlatform();
     expect(
+      // ignore: deprecated_member_use
       legacy.selectRegion(),
       throwsA(
         isA<DesktopScreenCapturePlatformException>()
